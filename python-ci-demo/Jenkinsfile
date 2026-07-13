@@ -23,10 +23,65 @@ pipeline {
         }
 
         stage('Run Tests') {
-            steps {
-                bat 'python -m pytest'
-            }
-        }
-
+    steps {
+        bat 'pytest --junitxml=test-results.xml'
     }
 }
+
+       stage('Publish Test Report') {
+    steps {
+        junit 'test-results.xml'
+    }
+}
+
+      stage('Build') {
+    steps {
+        bat 'python build.py'
+    }
+}
+
+     stage('Archive Artifacts') {
+    steps {
+        archiveArtifacts artifacts: 'dist/**', fingerprint: true
+    }
+}
+
+     post {
+
+     always {
+        echo 'Pipeline finished.'
+    }
+
+     success {
+        echo 'Pipeline succeeded.'
+    }
+
+     failure {
+        echo 'Pipeline failed.'
+    }
+}
+
+     post {
+
+     success {
+        echo 'Notification: Build Successful'
+    }
+
+     failure {
+        echo 'Notification: Build Failed'
+    }
+}
+
+     stage('Build Docker Image') {
+    steps {
+        bat 'docker build -t python-demo .'
+    }
+}
+
+     stage('Run Docker Container') {
+    steps {
+        bat 'docker run --rm python-demo'
+    }
+}
+            }
+        }
