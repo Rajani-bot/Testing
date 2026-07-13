@@ -1,5 +1,4 @@
 pipeline {
-
     agent any
 
     stages {
@@ -16,6 +15,12 @@ pipeline {
             }
         }
 
+        stage('Build') {
+            steps {
+                sh 'python build.py'
+            }
+        }
+
         stage('Run Application') {
             steps {
                 sh 'python app.py'
@@ -23,65 +28,49 @@ pipeline {
         }
 
         stage('Run Tests') {
-    steps {
-        sh 'pytest --junitxml=test-results.xml'
-    }
-}
-
-       stage('Publish Test Report') {
-    steps {
-        junit 'test-results.xml'
-    }
-}
-
-      stage('Build') {
-    steps {
-        sh 'python build.py'
-    }
-}
-
-     stage('Archive Artifacts') {
-    steps {
-        archiveArtifacts artifacts: 'dist/**', fingerprint: true
-    }
-}
-
-     post {
-
-     always {
-        echo 'Pipeline finished.'
-    }
-
-     success {
-        echo 'Pipeline succeeded.'
-    }
-
-     failure {
-        echo 'Pipeline failed.'
-    }
-}
-
-     post {
-
-     success {
-        echo 'Notification: Build Successful'
-    }
-
-     failure {
-        echo 'Notification: Build Failed'
-    }
-}
-
-     stage('Build Docker Image') {
-    steps {
-        sh 'docker build -t python-demo .'
-    }
-}
-
-     stage('Run Docker Container') {
-    steps {
-        sh 'docker run --rm python-demo'
-    }
-}
+            steps {
+                sh 'pytest --junitxml=test-results.xml'
             }
         }
+
+        stage('Publish Test Report') {
+            steps {
+                junit 'test-results.xml'
+            }
+        }
+
+        stage('Archive Artifacts') {
+            steps {
+                archiveArtifacts artifacts: 'dist/**', fingerprint: true
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t python-demo .'
+            }
+        }
+
+        stage('Run Docker Container') {
+            steps {
+                sh 'docker run --rm python-demo'
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'Pipeline finished.'
+        }
+
+        success {
+            echo 'Pipeline succeeded.'
+            echo 'Notification: Build Successful'
+        }
+
+        failure {
+            echo 'Pipeline failed.'
+            echo 'Notification: Build Failed'
+        }
+    }
+}
